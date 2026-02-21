@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA | digital studio</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts - modern combination -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        /* custom animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.6; filter: blur(20px); }
+            50% { opacity: 1; filter: blur(25px); }
+        }
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        .animate-glow {
+            animation: pulse-glow 4s ease-in-out infinite;
+        }
+        .gradient-bg {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient-shift 15s ease infinite;
+        }
+        .glass-morphism {
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .grid-pattern {
+            background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.1) 1px, transparent 0);
+            background-size: 40px 40px;
+        }
+        .toast-msg {
+            transition: opacity 0.3s;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 999;
+        }
+        .toast-msg.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-black text-white antialiased overflow-x-hidden">
+
+    <!-- toast -->
+    <div id="liveToast" class="toast-msg bg-white/10 backdrop-blur-xl text-white px-6 py-4 rounded-2xl border border-white/20 shadow-2xl font-medium"></div>
+
+    <!-- animated background -->
+    <div class="fixed inset-0 gradient-bg opacity-20 -z-10"></div>
+    <div class="fixed inset-0 grid-pattern -z-10"></div>
+
+    <!-- floating orbs -->
+    <div class="fixed top-20 left-20 w-64 h-64 bg-purple-600 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-float -z-10"></div>
+    <div class="fixed bottom-20 right-20 w-96 h-96 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-float -z-10" style="animation-delay: 2s;"></div>
+
+    <!-- main container -->
+    <div class="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+
+        <!-- navigation -->
+        <nav class="flex items-center justify-between py-8">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 flex items-center justify-center">
+                    <i class="fas fa-bolt text-yellow-300 text-xl"></i>
+                </div>
+                <span class="text-2xl font-bold text-white">NOVA<span class="text-purple-400">.</span></span>
+            </div>
+
+            <!-- desktop menu -->
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#work" class="text-white/70 hover:text-white transition relative group">
+                    Work
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-400 to-pink-400 transition-all group-hover:w-full"></span>
+                </a>
+                <a href="#skills" class="text-white/70 hover:text-white transition relative group">
+                    Expertise
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-400 to-pink-400 transition-all group-hover:w-full"></span>
+                </a>
+                <a href="#contact" class="text-white/70 hover:text-white transition relative group">
+                    Connect
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-400 to-pink-400 transition-all group-hover:w-full"></span>
+                </a>
+                <a href="#insights" class="text-white/70 hover:text-white transition relative group">
+                    Insights
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-400 to-pink-400 transition-all group-hover:w-full"></span>
+                </a>
+            </div>
+
+            <!-- cta button -->
+            <div class="hidden md:block">
+                <a href="#contact" class="px-6 py-3 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 text-white font-medium hover:bg-white/20 transition flex items-center gap-2">
+                    <span>Let's create</span>
+                    <i class="fas fa-arrow-right text-sm"></i>
+                </a>
+            </div>
+
+            <!-- mobile menu button -->
+            <button class="md:hidden w-12 h-12 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 flex items-center justify-center" id="menuToggle">
+                <i class="fas fa-bars text-white text-xl"></i>
+            </button>
+        </nav>
+
+        <!-- mobile menu dropdown -->
+        <div class="hidden md:hidden mt-4 glass-morphism rounded-3xl p-6 backdrop-blur-xl mb-6" id="mobileMenu">
+            <a href="#work" class="block py-4 text-white/70 hover:text-white border-b border-white/10">Work</a>
+            <a href="#skills" class="block py-4 text-white/70 hover:text-white border-b border-white/10">Expertise</a>
+            <a href="#contact" class="block py-4 text-white/70 hover:text-white border-b border-white/10">Connect</a>
+            <a href="#insights" class="block py-4 text-white/70 hover:text-white">Insights</a>
+        </div>
+
+        <!-- hero section -->
+        <section class="min-h-screen flex items-center py-20">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <!-- left content -->
+                <div>
+                    <div class="inline-flex items-center gap-3 bg-white/5 backdrop-blur-xl px-4 py-2 rounded-2xl border border-white/10 mb-8">
+                        <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                        <span class="text-sm text-white/70">available for collaboration</span>
+                    </div>
+
+                    <h1 class="text-5xl md:text-7xl font-bold leading-tight mb-6">
+                        <span class="text-gradient">digital</span><br>
+                        experiences<br>
+                        <span class="relative">
+                            that matter
+                            <div class="absolute -bottom-2 left-0 w-full h-2 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full blur-sm"></div>
+                        </span>
+                    </h1>
+
+                    <p class="text-xl text-white/60 max-w-lg mb-10 leading-relaxed">
+                        We craft immersive digital products that blend cutting-edge technology with meaningful design. Based in NYC, working worldwide.
+                    </p>
+
+                    <!-- cta group -->
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#work" class="group px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl font-semibold hover:shadow-2xl hover:shadow-purple-500/30 transition flex items-center gap-3">
+                            View projects
+                            <i class="fas fa-arrow-right group-hover:translate-x-1 transition"></i>
+                        </a>
+                        <a href="#contact" class="px-8 py-4 bg-white/5 backdrop-blur-xl rounded-2xl font-semibold border border-white/10 hover:bg-white/10 transition flex items-center gap-3">
+                            <i class="fab fa-discord"></i>
+                            Let's talk
+                        </a>
+                    </div>
+
+                    <!-- stats -->
+                    <div class="grid grid-cols-3 gap-8 mt-16">
+                        <div>
+                            <div class="text-3xl font-bold text-gradient">8+</div>
+                            <div class="text-white/50 text-sm uppercase tracking-wider">years</div>
+                        </div>
+                        <div>
+                            <div class="text-3xl font-bold text-gradient" id="projectStat">120+</div>
+                            <div class="text-white/50 text-sm uppercase tracking-wider">projects</div>
+                        </div>
+                        <div>
+                            <div class="text-3xl font-bold text-gradient">35+</div>
+                            <div class="text-white/50 text-sm uppercase tracking-wider">clients</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- right 3d-ish element -->
+                <div class="relative hidden lg:block">
+                    <div class="relative w-full h-[600px]">
+                        <!-- floating cards -->
+                        <div class="absolute top-20 left-0 w-64 h-64 bg-gradient-to-br from-purple-500/30 to-pink-500/30 rounded-3xl backdrop-blur-xl border border-white/20 rotate-12 animate-float"></div>
+                        <div class="absolute bottom-20 right-0 w-72 h-72 bg-gradient-to-br from-blue-500/30 to-cyan-500/30 rounded-3xl backdrop-blur-xl border border-white/20 -rotate-6 animate-float" style="animation-delay: 2s;"></div>
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-gradient-to-r from-purple-600 to-pink-600 rounded-3xl flex items-center justify-center shadow-2xl">
+                            <div class="text-center">
+                                <img src="./catt.jpg" alt="">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- work section -->
+        <section id="work" class="py-32">
+            <div class="text-center mb-16">
+                <span class="text-sm uppercase tracking-[0.3em] text-white/40">selected creations</span>
+                <h2 class="text-4xl md:text-5xl font-bold mt-4">featured <span class="text-gradient">projects</span></h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- project 1 -->
+                <div class="group relative">
+                    <div class="absolute inset-0 bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl blur-xl opacity-0 group-hover:opacity-70 transition duration-500"></div>
+                    <div class="relative glass-morphism rounded-3xl p-8 backdrop-blur-xl border border-white/10 hover:border-white/20 transition">
+                        <div class="text-4xl mb-6">
+                            <i class="fas fa-robot text-purple-400"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-3">AI Studio</h3>
+                        <p class="text-white/60 mb-6">Generative AI platform for creative professionals with real-time collaboration.</p>
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            <span class="px-3 py-1 bg-white/5 rounded-full text-sm">Next.js</span>
+                            <span class="px-3 py-1 bg-white/5 rounded-full text-sm">TensorFlow</span>
+                            <span class="px-3 py-1 bg-white/5 rounded-full text-sm">WebGL</span>
+                        </div>
+                        <a href="#" class="card-link inline-flex items-center gap-2 text-purple-400 font-semibold group-hover:gap-3 transition-all">
+                            case study <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- project 2 -->
+                <div class="group relative">
+                    <div class="absolute inset-0 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-3xl blur-xl opacity-0 group-hover:opacity-70 transition duration-500"></div>
+                    <div class="relative glass-morphism rounded-3xl p-8 backdrop-blur-xl border border-white/10 hover:border-white/20 transition">
+                        <div class="text-4xl mb-6">
+                            <i class="fas fa-cube text-blue-400"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-3">MetaLab</h3>
+                        <p class="text-white/60 mb-6">3D configurator for product design with real-time rendering and AR export.</p>
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            <span class="px-3 py-1 bg-white/5 rounded-full text-sm">Three.js</span>
+                            <span class="px-3 py-1 bg-white/5 rounded-full text-sm">React</span>
+                            <span class="px-3 py-1 bg-white/5 rounded-full text-sm">WebXR</span>
+                        </div>
+                        <a href="#" class="card-link inline-flex items-center gap-2 text-blue-400 font-semibold group-hover:gap-3 transition-all">
+                            live demo <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- project 3 -->
+                <div class="group relative">
+                    <div class="absolute inset-0 bg-gradient-to-r from-orange-500 to-red-500 rounded-3xl blur-xl opacity-0 group-hover:opacity-70 transition duration-500"></div>
+                    <div class="relative glass-morphism rounded-3xl p-8 backdrop-blur-xl border border-white/10 hover:border-white/20 transition">
+                        <div class="text-4xl mb-6">
+                            <i class="fas fa-chart-network text-orange-400"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-3">Finora</h3>
+                        <p class="text-white/60 mb-6">DeFi dashboard with real-time analytics and portfolio optimization.</p>
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            <span class="px-3 py-1 bg-white/5 rounded-full text-sm">Vue 3</span>
+                            <span class="px-3 py-1 bg-white/5 rounded-full text-sm">D3.js</span>
+                            <span class="px-3 py-1 bg-white/5 rounded-full text-sm">WebSocket</span>
+                        </div>
+                        <a href="#" class="card-link inline-flex items-center gap-2 text-orange-400 font-semibold group-hover:gap-3 transition-all">
+                            explore <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- skills/expertise -->
+        <section id="skills" class="py-20">
+            <div class="glass-morphism rounded-[4rem] p-12 md:p-16 backdrop-blur-xl border border-white/10">
+                <div class="text-center mb-12">
+                    <span class="text-sm uppercase tracking-[0.3em] text-white/40">capabilities</span>
+                    <h2 class="text-4xl md:text-5xl font-bold mt-4">expertise <span class="text-gradient">stack</span></h2>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                    <div class="text-center p-6 bg-white/5 rounded-2xl hover:bg-white/10 transition group">
+                        <i class="fab fa-react text-4xl text-cyan-400 mb-3 group-hover:scale-110 transition"></i>
+                        <div class="font-semibold">React</div>
+                    </div>
+                    <div class="text-center p-6 bg-white/5 rounded-2xl hover:bg-white/10 transition group">
+                        <i class="fab fa-vuejs text-4xl text-green-400 mb-3 group-hover:scale-110 transition"></i>
+                        <div class="font-semibold">Vue</div>
+                    </div>
+                    <div class="text-center p-6 bg-white/5 rounded-2xl hover:bg-white/10 transition group">
+                        <i class="fab fa-python text-4xl text-yellow-400 mb-3 group-hover:scale-110 transition"></i>
+                        <div class="font-semibold">Python</div>
+                    </div>
+                    <div class="text-center p-6 bg-white/5 rounded-2xl hover:bg-white/10 transition group">
+                        <i class="fas fa-cube text-4xl text-purple-400 mb-3 group-hover:scale-110 transition"></i>
+                        <div class="font-semibold">Three.js</div>
+                    </div>
+                    <div class="text-center p-6 bg-white/5 rounded-2xl hover:bg-white/10 transition group">
+                        <i class="fab fa-figma text-4xl text-pink-400 mb-3 group-hover:scale-110 transition"></i>
+                        <div class="font-semibold">Figma</div>
+                    </div>
+                </div>
+
+                <!-- skill tags cloud -->
+                <div class="flex flex-wrap justify-center gap-4 mt-12">
+                    <span class="px-6 py-3 bg-white/5 rounded-full hover:bg-white/10 transition cursor-default">TypeScript</span>
+                    <span class="px-6 py-3 bg-white/5 rounded-full hover:bg-white/10 transition cursor-default">WebAssembly</span>
+                    <span class="px-6 py-3 bg-white/5 rounded-full hover:bg-white/10 transition cursor-default">GraphQL</span>
+                    <span class="px-6 py-3 bg-white/5 rounded-full hover:bg-white/10 transition cursor-default">Tailwind</span>
+                    <span class="px-6 py-3 bg-white/5 rounded-full hover:bg-white/10 transition cursor-default">Node.js</span>
+                    <span class="px-6 py-3 bg-white/5 rounded-full hover:bg-white/10 transition cursor-default">Next.js</span>
+                    <span class="px-6 py-3 bg-white/5 rounded-full hover:bg-white/10 transition cursor-default">AI/ML</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- contact section -->
+        <section id="contact" class="py-20">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <!-- left -->
+                <div>
+                    <span class="text-sm uppercase tracking-[0.3em] text-white/40">connect</span>
+                    <h2 class="text-4xl md:text-5xl font-bold mt-4 mb-6">let's <span class="text-gradient">create</span> together</h2>
+                    <p class="text-white/60 text-lg mb-8">Have a project in mind? We'd love to hear about it. Drop us a message and we'll get back to you within 24 hours.</p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center text-2xl">
+                                <i class="fas fa-envelope text-purple-400"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm text-white/40">Email</div>
+                                <div class="font-semibold">hello@nova.studio</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center text-2xl">
+                                <i class="fas fa-map-marker-alt text-pink-400"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm text-white/40">Studio</div>
+                                <div class="font-semibold">NYC / Remote</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- right - form -->
+                <div class="glass-morphism rounded-3xl p-8 backdrop-blur-xl border border-white/10">
+                    <form id="contactForm" class="space-y-6">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm text-white/60 mb-2">Name</label>
+                                <input type="text" id="nameInput" placeholder="Alex Rivera" 
+                                    class="w-full px-5 py-4 bg-white/5 border border-white/10 rounded-2xl focus:border-purple-400 focus:outline-none text-white placeholder:text-white/30">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-white/60 mb-2">Email</label>
+                                <input type="email" id="emailInput" placeholder="hello@domain.com" 
+                                    class="w-full px-5 py-4 bg-white/5 border border-white/10 rounded-2xl focus:border-purple-400 focus:outline-none text-white placeholder:text-white/30">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-white/60 mb-2">Message</label>
+                            <textarea id="messageInput" placeholder="Tell us about your project..." 
+                                class="w-full px-5 py-4 bg-white/5 border border-white/10 rounded-2xl focus:border-purple-400 focus:outline-none text-white placeholder:text-white/30 min-h-[120px]"></textarea>
+                        </div>
+                        <button type="submit" class="w-full px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl font-semibold hover:shadow-2xl hover:shadow-purple-500/30 transition flex items-center justify-center gap-3">
+                            Send message
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- footer -->
+        <footer class="py-12 border-t border-white/10 mt-20">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-white/10 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-bolt text-yellow-300 text-sm"></i>
+                    </div>
+                    <span class="font-bold">NOVA<span class="text-purple-400">.</span></span>
+                </div>
+
+                <div class="flex gap-8">
+                    <a href="#" class="text-white/40 hover:text-white transition">Twitter</a>
+                    <a href="#" class="text-white/40 hover:text-white transition">LinkedIn</a>
+                    <a href="#" class="text-white/40 hover:text-white transition">GitHub</a>
+                    <a href="#" class="text-white/40 hover:text-white transition">Dribbble</a>
+                </div>
+
+                <div class="text-white/40 text-sm">
+                    © 2025 NOVA studio
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            // mobile menu
+            const menuToggle = document.getElementById('menuToggle');
+            const mobileMenu = document.getElementById('mobileMenu');
+
+            if (menuToggle && mobileMenu) {
+                menuToggle.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    mobileMenu.classList.toggle('hidden');
+                });
+
+                document.addEventListener('click', function(event) {
+                    if (!mobileMenu.contains(event.target) && !menuToggle.contains(event.target)) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                });
+            }
+
+            // toast
+            const toast = document.getElementById('liveToast');
+            
+            function showToast(message) {
+                toast.textContent = message || '✨ message sent';
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2800);
+            }
+
+            // form
+            const contactForm = document.getElementById('contactForm');
+            const nameInput = document.getElementById('nameInput');
+            const emailInput = document.getElementById('emailInput');
+            const messageInput = document.getElementById('messageInput');
+            const projectStat = document.getElementById('projectStat');
+            let projectCount = 120;
+
+            if (contactForm) {
+                contactForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+
+                    const name = nameInput.value.trim();
+                    const email = emailInput.value.trim();
+                    const message = messageInput.value.trim();
+
+                    if (!name || !email || !message) {
+                        showToast('⚠️ please fill all fields');
+                        return;
+                    }
+                    if (!email.includes('@') || !email.includes('.')) {
+                        showToast('📧 valid email required');
+                        return;
+                    }
+
+                    // increment counter
+                    projectCount += 1;
+                    if (projectStat) {
+                        projectStat.innerText = projectCount + '+';
+                    }
+
+                    showToast('✅ thanks, ' + name.split(' ')[0] + '! we\'ll be in touch');
+
+                    // reset
+                    nameInput.value = '';
+                    emailInput.value = '';
+                    messageInput.value = '';
+                });
+            }
+
+            // demo links
+            document.querySelectorAll('.card-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showToast('🔍 opening case study (demo)');
+                });
+            });
+
+            document.querySelectorAll('footer a').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showToast('🌐 external link (demo)');
+                });
+            });
+
+            // mobile menu links
+            document.querySelectorAll('#mobileMenu a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
